@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Birthday Cake Factory 🎂</title>
+  <!-- Retro Pixel Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #1e1b2e;
+      --shell-color: #4f46e5;
+      --shell-dark: #3730a3;
+      --shell-light: #6366f1;
+      --bezel-color: #18181b;
+      --accent-pink: #f472b6;
+      --accent-gold: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-color);
+      background-image: radial-gradient(circle at 50% 30%, #2d264b 0%, #161324 100%);
+      font-family: 'Press Start 2P', monospace;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* GBA Handheld Console Shell */
+    .console-shell {
+      background: linear-gradient(145deg, var(--shell-light), var(--shell-color) 40%, var(--shell-dark));
+      border-radius: 22px 22px 48px 48px;
+      padding: 16px 18px 22px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        inset 0 3px 6px rgba(255, 255, 255, 0.35),
+        inset 0 -6px 12px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 96vw;
+      max-height: 96vh;
+      position: relative;
+      border: 3px solid #2e268c;
+    }
+
+    /* Top Console Header Bar */
+    .console-top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .power-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 8px;
+      color: #c7d2fe;
+      letter-spacing: 0.5px;
+    }
+
+    .power-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    .top-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      color: #e0e7ff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .mini-btn:hover {
+      background: rgba(15, 23, 42, 0.75);
+    }
+
+    .mini-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Screen Bezel */
+    .screen-bezel {
+      background: var(--bezel-color);
+      padding: 12px 14px 16px;
+      border-radius: 14px 14px 32px 32px;
+      box-shadow:
+        inset 0 4px 12px rgba(0, 0, 0, 0.9),
+        0 2px 0 rgba(255, 255, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: min(84vw, 600px);
+      aspect-ratio: 3 / 2;
+      background: #000;
+      border: 3px solid #09090b;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .brand-logo {
+      margin-top: 8px;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: #71717a;
+      font-style: italic;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .brand-logo span {
+      color: #f472b6;
+      font-style: normal;
+    }
+
+    /* PC Keyboard Hint */
+    .pc-hints {
+      margin-top: 12px;
+      font-size: 9px;
+      color: #cbd5e1;
+      text-align: center;
+      line-height: 1.7;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .key-badge {
+      display: inline-block;
+      background: #334155;
+      border-bottom: 2px solid #0f172a;
+      color: #fbbf24;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin: 0 2px;
+    }
+
+    /* =========================================================
+       MOBILE / TOUCH CONTROLS (Hidden on PC by default)
+       ========================================================= */
+    .mobile-controls {
+      display: none;
+      width: 100%;
+      padding: 18px 10px 6px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Automatically show on touch devices / coarse pointers */
+    @media (hover: none), (pointer: coarse) {
+      .mobile-controls {
+        display: flex;
+      }
+      .pc-hints {
+        display: none;
+      }
+      .console-shell {
+        padding: 12px 12px 20px;
+      }
+    }
+
+    /* Manual override toggle class */
+    body.force-mobile .mobile-controls {
+      display: flex !important;
+    }
+    body.force-mobile .pc-hints {
+      display: none !important;
+    }
+
+    /* D-Pad Styling */
+    .dpad {
+      position: relative;
+      width: 126px;
+      height: 126px;
+    }
+
+    .dpad-btn {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      background: #27272a;
+      border: 2px solid #09090b;
+      color: #a1a1aa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      cursor: pointer;
+      touch-action: none;
+      box-shadow: 0 4px 0 #09090b, inset 0 2px 2px rgba(255, 255, 255, 0.15);
+    }
+
+    .dpad-btn:active, .dpad-btn.active {
+      background: #3f3f46;
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #09090b;
+      color: #fff;
+    }
+
+    .dpad-up    { top: 0; left: 42px; border-radius: 8px 8px 0 0; }
+    .dpad-down  { bottom: 0; left: 42px; border-radius: 0 0 8px 8px; }
+    .dpad-left  { top: 42px; left: 0; border-radius: 8px 0 0 8px; }
+    .dpad-right { top: 42px; right: 0; border-radius: 0 8px 8px 0; }
+    .dpad-center {
+      position: absolute;
+      top: 42px;
+      left: 42px;
+      width: 42px;
+      height: 42px;
+      background: #27272a;
+      pointer-events: none;
+    }
+
+    /* Action Buttons (A / B) */
+    .action-cluster {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transform: rotate(-16deg);
+      margin-right: 6px;
+    }
+
+    .action-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f472b6, #db2777);
+      border: 3px solid #831843;
+      color: #fff;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 0 #831843, inset 0 3px 4px rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .action-btn.b-btn {
+      width: 48px;
+      height: 48px;
+      font-size: 12px;
+      background: radial-gradient(circle at 35% 35%, #a78bfa, #7c3aed);
+      border-color: #4c1d95;
+      box-shadow: 0 5px 0 #4c1d95, inset 0 3px 4px rgba(255, 255, 255, 0.4);
+      margin-top: 22px;
+    }
+
+    .action-btn:active, .action-btn.active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #831843;
+    }
+
+    /* =========================================================
+       GBA DIALOGUE & MENU OVERLAY (Inside Screen)
+       ========================================================= */
+    .dialogue-box {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      right: 6px;
+      background: #fffbeb;
+      color: #1e293b;
+      border: 4px solid #334155;
+      border-radius: 8px;
+      box-shadow: inset 0 0 0 3px #fbbf24, 0 4px 10px rgba(0, 0, 0, 0.5);
+      padding: 10px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .dialogue-box.open {
+      display: flex;
+    }
+
+    .dialogue-header {
+      font-size: 8px;
+      color: #b45309;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .dialogue-text {
+      font-family: 'VT323', monospace;
+      font-size: 20px;
+      line-height: 1.15;
+      color: #0f172a;
+      min-height: 24px;
+    }
+
+    .dialogue-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .option-item {
+      background: #fef3c7;
+      border: 2px solid #d97706;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: 'VT323', monospace;
+      font-size: 18px;
+      color: #1e293b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.1s;
+    }
+
+    .option-item.selected, .option-item:hover {
+      background: #fde68a;
+      border-color: #b45309;
+      font-weight: bold;
+    }
+
+    .option-cursor {
+      color: #dc2626;
+      font-size: 14px;
+      visibility: hidden;
+    }
+
+    .option-item.selected .option-cursor {
+      visibility: visible;
+    }
+
+    .dialogue-continue {
+      align-self: flex-end;
+      font-size: 8px;
+      color: #dc2626;
+      animation: bounce 0.7s infinite alternate;
+      cursor: pointer;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-3px); }
+    }
+
+    /* =========================================================
+       FINAL BIRTHDAY CARD MODAL OVERLAY
+       ========================================================= */
+    .card-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 12, 29, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .card-modal.open {
+      display: flex;
+      animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .birthday-card {
+      background: #fffbeb;
+      color: #1e293b;
+      border: 5px solid #f472b6;
+      box-shadow:
+        inset 0 0 0 4px #fde68a,
+        0 20px 60px rgba(0, 0, 0, 0.8);
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .card-title {
+      font-size: 14px;
+      color: #db2777;
+      line-height: 1.5;
+      margin: 0 0 12px;
+      text-shadow: 2px 2px 0 #fbcfe8;
+    }
+
+    .cake-showcase {
+      background: radial-gradient(circle, #fef3c7 0%, #fde68a 100%);
+      border: 3px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px;
+      margin: 0 auto 14px;
+      width: 180px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#finalCakeCanvas {
+      width: 140px;
+      height: 130px;
+      image-rendering: pixelated;
+    }
+
+    .recipe-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .recipe-tag {
+      background: #fce7f3;
+      border: 2px solid #f472b6;
+      color: #9d174d;
+      font-family: 'VT323', monospace;
+      font-size: 17px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .card-message {
+      background: #ffffff;
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: 'VT323', monospace;
+      font-size: 21px;
+      line-height: 1.35;
+      color: #334155;
+      text-align: left;
+      white-space: pre-line;
+      margin-bottom: 18px;
+    }
+
+    .card-signature {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: #db2777;
+      margin-top: 10px;
+      text-align: right;
+    }
+
+    .replay-btn {
+      background: linear-gradient(180deg, #f472b6, #db2777);
+      color: #fff;
+      border: 3px solid #831843;
+      border-radius: 10px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      padding: 12px 18px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #831843;
+      transition: transform 0.1s;
+    }
+
+    .replay-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #831843;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="console-shell">
+    <!-- Top Console Bar -->
+    <div class="console-top-bar">
+      <div class="power-indicator">
+        <div class="power-led"></div>
+        <span>CAKE-BOY ADVANCE</span>
+      </div>
+      <div class="top-buttons">
+        <button class="mini-btn" id="togglePadBtn" title="Toggle On-Screen Pad">PAD</button>
+        <button class="mini-btn" id="muteBtn" title="Mute / Unmute Sound">SFX:ON</button>
+      </div>
+    </div>
+
+    <!-- Screen Bezel -->
+    <div class="screen-bezel">
+      <div class="canvas-wrapper">
+        <canvas id="gameCanvas" width="360" height="240"></canvas>
+
+        <!-- GBA Style Dialogue Box -->
+        <div class="dialogue-box" id="dialogueBox">
+          <div class="dialogue-header" id="dialogueHeader">BAKERY STATION</div>
+          <div class="dialogue-text" id="dialogueText">Welcome to the Cake Factory!</div>
+          <div class="dialogue-options" id="dialogueOptions"></div>
+          <div class="dialogue-continue" id="dialogueContinue">▼ PRESS A / SPACE</div>
+        </div>
+      </div>
+
+      <div class="brand-logo">BIRTHDAY EDITION <span>♥</span></div>
+    </div>
+
+    <!-- PC Controls Hint (Automatically hidden on mobile) -->
+    <div class="pc-hints">
+      Move: <span class="key-badge">WASD</span> / <span class="key-badge">Arrows</span> &nbsp;|&nbsp;
+      Interact / Select: <span class="key-badge">SPACE</span> / <span class="key-badge">ENTER</span>
+    </div>
+
+    <!-- Mobile / Touch Controls (Automatically shown on mobile) -->
+    <div class="mobile-controls" id="mobileControls">
+      <div class="dpad">
+        <div class="dpad-btn dpad-up" data-dir="up">▲</div>
+        <div class="dpad-btn dpad-down" data-dir="down">▼</div>
+        <div class="dpad-btn dpad-left" data-dir="left">◀</div>
+        <div class="dpad-btn dpad-right" data-dir="right">▶</div>
+        <div class="dpad-center"></div>
+      </div>
+
+      <div class="action-cluster">
+        <button class="action-btn b-btn" id="btnB">B</button>
+        <button class="action-btn" id="btnA">A</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final Birthday Card Overlay -->
+  <div class="card-modal" id="cardModal">
+    <div class="birthday-card">
+      <h1 class="card-title" id="cardTitle">HAPPY BIRTHDAY!! 🎉</h1>
+
+      <div class="cake-showcase">
+        <canvas id="finalCakeCanvas" width="70" height="65"></canvas>
+      </div>
+
+      <div class="recipe-tags" id="recipeTags"></div>
+
+      <div class="card-message">
+        <div id="cardBodyText"></div>
+        <div class="card-signature" id="cardSignature"></div>
+      </div>
+
+      <button class="replay-btn" id="replayBtn">↺ BAKE ANOTHER CAKE</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 🎂 EASY CUSTOMIZATION CONFIG (EDIT THIS SECTION BEFORE UPLOADING!)
+     * =========================================================================
+     * Change the partner's name, character colors, station options, and your
+     * personal birthday letter right here!
+     */
+    const CONFIG = {
+      partnerName: "Birthday Star",
+
+      // Customize the little GBA character's look
+      character: {
+        skin: "#fcd5b5",
+        hair: "#3b2314",    // Hair color
+        shirt: "#f43f5e",   // Outfit top color
+        pants: "#1e3a8a"    // Outfit bottom color
+      },
+
+      // Intro message shown when the game starts
+      introMessage: "Welcome to your personal Birthday Cake Factory! Walk to all 4 stations to build your dream cake, then inspect the center pedestal!",
+
+      // Customize the 4 Cake Stations & their options
+      stations: {
+        base: {
+          title: "STATION 1: SPONGE BASE",
+          prompt: "Pick the cake base flavor!",
+          options: [
+            { id: "chocolate", label: "Rich Chocolate", color: "#5c3317", shade: "#3e200d" },
+            { id: "vanilla",   label: "Vanilla Bean",   color: "#f3d59b", shade: "#d9b36c" },
+            { id: "strawberry",label: "Pink Velvet",    color: "#f472b6", shade: "#db2777" },
+            { id: "matcha",    label: "Matcha Sponge",  color: "#86efac", shade: "#22c55e" }
+          ]
+        },
+        frosting: {
+          title: "STATION 2: FROSTING GLAZE",
+          prompt: "Choose your frosting & drip!",
+          options: [
+            { id: "cream",     label: "Whipped Cream",  color: "#ffffff", drip: "#e2e8f0" },
+            { id: "choco",     label: "Fudge Ganache",  color: "#3b1d0e", drip: "#261107" },
+            { id: "berry",     label: "Berry Glaze",    color: "#fb7185", drip: "#e11d48" },
+            { id: "sky",       label: "Cotton Candy",   color: "#7dd3fc", drip: "#38bdf8" }
+          ]
+        },
+        topping: {
+          title: "STATION 3: TOPPINGS",
+          prompt: "Pick your favorite toppings!",
+          options: [
+            { id: "strawberries", label: "Fresh Berries", type: "berries" },
+            { id: "sprinkles",    label: "Rainbow Confetti", type: "sprinkles" },
+            { id: "cherries",     label: "Gold & Cherries", type: "cherries" },
+            { id: "oreo",         label: "Choco Cookies", type: "cookies" }
+          ]
+        },
+        candle: {
+          title: "STATION 4: CANDLES",
+          prompt: "Choose your birthday candles!",
+          options: [
+            { id: "classic",   label: "Striped Trio",   style: "classic" },
+            { id: "heart",     label: "Heart Sparkler", style: "heart" },
+            { id: "star",      label: "Starry Gold",    style: "star" },
+            { id: "rainbow",   label: "Neon Glow",      style: "rainbow" }
+          ]
+        }
+      },
+
+      // Customize your final Birthday Card!
+      birthdayCard: {
+        title: "HAPPY BIRTHDAY, MY FAVORITE PERSON! 🎂✨",
+        message:
+`You baked the ultimate birthday cake—and honestly, you deserve that and so much more today.
+
+Thank you for making every single day brighter, funnier, and infinitely better just by being you. Whether we're celebrating big milestones or just hanging out doing nothing, you are my favorite adventure.
+
+Make a wish, blow out the candles, and get ready for an amazing year ahead!`,
+        signature: "With all my love ♥"
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 🔊 8-BIT WEB AUDIO SYNTHESIZER (No external audio files needed)
+     * =========================================================================
+     */
+    class RetroAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, duration, type = "square", volume = 0.08, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      blip() {
+        this.playTone(580, 0.06, "square", 0.06);
+      }
+
+      confirm() {
+        this.playTone(523.25, 0.08, "square", 0.08, 0);
+        this.playTone(783.99, 0.14, "square", 0.08, 0.07);
+      }
+
+      step() {
+        this.playTone(140, 0.03, "triangle", 0.03);
+      }
+
+      playBirthdaySong() {
+        if (this.muted) return;
+        this.init();
+        // 8-bit Happy Birthday melody [freq, duration, delay]
+        const notes = [
+          [261.63, 0.22, 0.0],  [261.63, 0.18, 0.25], [293.66, 0.45, 0.48],
+          [261.63, 0.45, 0.98], [349.23, 0.45, 1.48], [329.63, 0.85, 1.98],
+
+          [261.63, 0.22, 2.95], [261.63, 0.18, 3.20], [293.66, 0.45, 3.43],
+          [261.63, 0.45, 3.93], [392.00, 0.45, 4.43], [349.23, 0.85, 4.93],
+
+          [261.63, 0.22, 5.90], [261.63, 0.18, 6.15], [523.25, 0.45, 6.38],
+          [440.00, 0.45, 6.88], [349.23, 0.45, 7.38], [329.63, 0.45, 7.88],
+          [293.66, 0.85, 8.38],
+
+          [466.16, 0.22, 9.35], [466.16, 0.18, 9.60], [440.00, 0.45, 9.83],
+          [349.23, 0.45, 10.33],[392.00, 0.45, 10.83],[349.23, 1.10, 11.33]
+        ];
+        notes.forEach(([f, d, t]) => this.playTone(f, d, "square", 0.07, t));
+      }
+    }
+
+    const sfx = new RetroAudio();
+
+    /**
+     * =========================================================================
+     * 🎮 GAME STATE & CANVAS ENGINE
+     * =========================================================================
+     */
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+
+    const finalCanvas = document.getElementById("finalCakeCanvas");
+    const finalCtx = finalCanvas.getContext("2d");
+    finalCtx.imageSmoothingEnabled = false;
+
+    // Room logical dimensions (360x240 classic GBA resolution)
+    const W = 360;
+    const H = 240;
+
+    // Cake selections state
+    const cakeState = {
+      base: null,
+      frosting: null,
+      topping: null,
+      candle: null
+    };
+
+    // Player state
+    const player = {
+      x: 172,
+      y: 175,
+      w: 16,
+      h: 18,
+      speed: 1.5,
+      dir: "up",
+      frame: 0,
+      stepTimer: 0
+    };
+
+    // Input state
+    const keys = { up: false, down: false, left: false, right: false };
+
+    // Interactive stations & solid obstacles
+    const stations = [
+      {
+        id: "base",
+        x: 34, y: 44, w: 46, h: 32,
+        color: "#f59e0b", accent: "#fef3c7",
+        label: "1.BASE"
+      },
+      {
+        id: "frosting",
+        x: 280, y: 44, w: 46, h: 32,
+        color: "#ec4899", accent: "#fce7f3",
+        label: "2.GLAZE"
+      },
+      {
+        id: "topping",
+        x: 34, y: 158, w: 46, h: 32,
+        color: "#10b981", accent: "#d1fae5",
+        label: "3.TOPS"
+      },
+      {
+        id: "candle",
+        x: 280, y: 158, w: 46, h: 32,
+        color: "#8b5cf6", accent: "#ede9fe",
+        label: "4.LIGHT"
+      },
+      {
+        id: "pedestal",
+        x: 154, y: 96, w: 52, h: 42,
+        color: "#fbbf24", accent: "#fffbeb",
+        label: "CAKE"
+      }
+    ];
+
+    // Confetti particles
+    let confetti = [];
+    let nearbyStation = null;
+
+    // Dialogue UI state
+    const dialogue = {
+      active: false,
+      mode: "message", // "message" or "select"
+      stationId: null,
+      options: [],
+      selectedIndex: 0,
+      onClose: null
+    };
+
+    /**
+     * =========================================================================
+     * 💬 GBA DIALOGUE SYSTEM
+     * =========================================================================
+     */
+    const dialogueBox = document.getElementById("dialogueBox");
+    const dialogueHeader = document.getElementById("dialogueHeader");
+    const dialogueText = document.getElementById("dialogueText");
+    const dialogueOptions = document.getElementById("dialogueOptions");
+    const dialogueContinue = document.getElementById("dialogueContinue");
+
+    function openMessage(header, text, onClose = null) {
+      dialogue.active = true;
+      dialogue.mode = "message";
+      dialogue.onClose = onClose;
+      dialogueHeader.textContent = header;
+      dialogueText.textContent = text;
+      dialogueOptions.innerHTML = "";
+      dialogueOptions.style.display = "none";
+      dialogueContinue.style.display = "block";
+      dialogueBox.classList.add("open");
+    }
+
+    function openStationMenu(stationId) {
+      const cfg = CONFIG.stations[stationId];
+      dialogue.active = true;
+      dialogue.mode = "select";
+      dialogue.stationId = stationId;
+      dialogue.options = cfg.options;
+      dialogue.selectedIndex = 0;
+
+      // Pre-select current choice if already chosen
+      if (cakeState[stationId]) {
+        const idx = cfg.options.findIndex(o => o.id === cakeState[stationId].id);
+        if (idx >= 0) dialogue.selectedIndex = idx;
+      }
+
+      dialogueHeader.textContent = cfg.title;
+      dialogueText.textContent = cfg.prompt;
+      dialogueContinue.style.display = "none";
+      dialogueOptions.style.display = "grid";
+      renderDialogueOptions();
+      dialogueBox.classList.add("open");
+      sfx.blip();
+    }
+
+    function renderDialogueOptions() {
+      dialogueOptions.innerHTML = "";
+      dialogue.options.forEach((opt, idx) => {
+        const div = document.createElement("div");
+        div.className = "option-item" + (idx === dialogue.selectedIndex ? " selected" : "");
+        div.innerHTML = `<span class="option-cursor">▶</span><span>${opt.label}</span>`;
+        div.addEventListener("click", () => {
+          dialogue.selectedIndex = idx;
+          confirmSelection();
+        });
+        dialogueOptions.appendChild(div);
+      });
+    }
+
+    function closeDialogue() {
+      dialogue.active = false;
+      dialogueBox.classList.remove("open");
+      if (dialogue.onClose) {
+        const cb = dialogue.onClose;
+        dialogue.onClose = null;
+        cb();
+      }
+    }
+
+    function confirmSelection() {
+      const chosen = dialogue.options[dialogue.selectedIndex];
+      cakeState[dialogue.stationId] = chosen;
+      sfx.confirm();
+      spawnSparkles(180, 108, 16);
+
+      const allDone = cakeState.base && cakeState.frosting && cakeState.topping && cakeState.candle;
+      closeDialogue();
+
+      if (allDone) {
+        openMessage(
+          "CAKE READY! ✨",
+          "All 4 layers are complete! Walk up to the center Cake Pedestal and press A / SPACE to celebrate!"
+        );
+      }
+    }
+
+    function handleInteract() {
+      sfx.init();
+      if (document.getElementById("cardModal").classList.contains("open")) {
+        return;
+      }
+
+      if (dialogue.active) {
+        if (dialogue.mode === "message") {
+          sfx.blip();
+          closeDialogue();
+        } else if (dialogue.mode === "select") {
+          confirmSelection();
+        }
+        return;
+      }
+
+      if (!nearbyStation) return;
+
+      if (nearbyStation.id === "pedestal") {
+        const missing = [];
+        if (!cakeState.base) missing.push("1. Base");
+        if (!cakeState.frosting) missing.push("2. Glaze");
+        if (!cakeState.topping) missing.push("3. Toppings");
+        if (!cakeState.candle) missing.push("4. Candles");
+
+        if (missing.length > 0) {
+          sfx.blip();
+          openMessage(
+            "CENTRAL PEDESTAL",
+            `Your cake isn't finished yet! Still missing: ${missing.join(", ")}.`
+          );
+        } else {
+          triggerBirthdayFinale();
+        }
+      } else {
+        openStationMenu(nearbyStation.id);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 🎉 FINALE & BIRTHDAY CARD TRIGGER
+     * =========================================================================
+     */
+    function triggerBirthdayFinale() {
+      sfx.playBirthdaySong();
+      spawnSparkles(180, 105, 65);
+
+      // Render large zoomed cake onto the card canvas
+      finalCtx.clearRect(0, 0, 70, 65);
+      drawCustomCake(finalCtx, 35, 52, 1.45, true);
+
+      // Populate card details from CONFIG
+      document.getElementById("cardTitle").textContent = CONFIG.birthdayCard.title;
+      document.getElementById("cardBodyText").textContent = CONFIG.birthdayCard.message;
+      document.getElementById("cardSignature").textContent = CONFIG.birthdayCard.signature;
+
+      // Populate recipe badges
+      const tagsEl = document.getElementById("recipeTags");
+      tagsEl.innerHTML = [
+        cakeState.base.label,
+        cakeState.frosting.label,
+        cakeState.topping.label,
+        cakeState.candle.label
+      ].map(t => `<span class="recipe-tag">★ ${t}</span>`).join("");
+
+      setTimeout(() => {
+        document.getElementById("cardModal").classList.add("open");
+      }, 650);
+    }
+
+    function spawnSparkles(cx, cy, count) {
+      const palette = ["#f472b6", "#fbbf24", "#38bdf8", "#4ade80", "#a78bfa", "#ffffff"];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.6 + Math.random() * 2.4;
+        confetti.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          size: Math.random() > 0.5 ? 3 : 2,
+          life: 60 + Math.random() * 50
+        });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 🎨 PROCEDURAL GBA PIXEL ART RENDERING
+     * =========================================================================
+     */
+    function drawRoom() {
+      // Checkered pastel bakery floor tiles
+      const tileSize = 16;
+      for (let y = 28; y < H - 10; y += tileSize) {
+        for (let x = 12; x < W - 12; x += tileSize) {
+          const isEven = ((x / tileSize) + (y / tileSize)) % 2 === 0;
+          ctx.fillStyle = isEven ? "#f8fafc" : "#fce7f3";
+          ctx.fillRect(x, y, tileSize, tileSize);
+        }
+      }
+
+      // Top Bakery Wall
+      ctx.fillStyle = "#fbcfe8";
+      ctx.fillRect(0, 0, W, 28);
+      ctx.fillStyle = "#f472b6";
+      ctx.fillRect(0, 24, W, 4);
+
+      // Decorative Wall Banners / Windows
+      for (let wx = 44; wx < W - 40; wx += 84) {
+        ctx.fillStyle = "#bae6fd";
+        ctx.fillRect(wx, 5, 36, 15);
+        ctx.strokeStyle = "#9d174d";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(wx, 5, 36, 15);
+        // Window shine
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(wx + 4, 7, 3, 9);
+      }
+
+      // Outer Wooden Border Walls
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(0, 0, 12, H);
+      ctx.fillRect(W - 12, 0, 12, H);
+      ctx.fillRect(0, H - 10, W, 10);
+
+      // Cute Potted Plants in Corners
+      drawPlant(16, 26);
+      drawPlant(W - 30, 26);
+    }
+
+    function drawPlant(x, y) {
+      // Pot
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(x + 3, y + 8, 8, 6);
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(x + 2, y + 7, 10, 2);
+      // Leaves
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(x + 2, y + 2, 10, 5);
+      ctx.fillStyle = "#16a34a";
+      ctx.fillRect(x + 4, y, 6, 4);
+    }
+
+    function drawStations() {
+      stations.forEach(st => {
+        const isDone = st.id !== "pedestal" && Boolean(cakeState[st.id]);
+
+        if (st.id === "pedestal") {
+          // Central Glowing Pedestal Table
+          ctx.fillStyle = "rgba(0,0,0,0.18)";
+          ctx.fillRect(st.x + 2, st.y + st.h - 2, st.w - 4, 5);
+
+          ctx.fillStyle = "#d97706";
+          ctx.fillRect(st.x, st.y + 8, st.w, st.h - 8);
+          ctx.fillStyle = "#fef3c7";
+          ctx.fillRect(st.x + 2, st.y + 4, st.w - 4, st.h - 12);
+          ctx.strokeStyle = "#b45309";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(st.x + 1, st.y + 4, st.w - 2, st.h - 6);
+
+          // Draw live preview of the custom cake on top of pedestal!
+          drawCustomCake(ctx, st.x + st.w / 2, st.y + 24, 0.72, false);
+          return;
+        }
+
+        // Counter Shadow
+        ctx.fillStyle = "rgba(0,0,0,0.15)";
+        ctx.fillRect(st.x + 2, st.y + st.h - 1, st.w - 2, 4);
+
+        // Machine Body
+        ctx.fillStyle = st.color;
+        ctx.fillRect(st.x, st.y, st.w, st.h);
+
+        // Countertop
+        ctx.fillStyle = st.accent;
+        ctx.fillRect(st.x + 2, st.y + 2, st.w - 4, 12);
+
+        // Outline
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(st.x, st.y, st.w, st.h);
+
+        // Status Checkmark Badge if selected
+        if (isDone) {
+          ctx.fillStyle = "#22c55e";
+          ctx.fillRect(st.x + st.w - 11, st.y - 4, 10, 10);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(st.x + st.w - 8, st.y + 1, 2, 2);
+          ctx.fillRect(st.x + st.w - 6, st.y + 2, 2, 2);
+          ctx.fillRect(st.x + st.w - 4, st.y - 1, 2, 3);
+        }
+
+        // Station Mini Label
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "5px 'Press Start 2P'";
+        ctx.textAlign = "center";
+        ctx.fillText(st.label, st.x + st.w / 2, st.y + 24);
+      });
+    }
+
+    /**
+     * Draws the dynamically customized pixel cake at (cx, bottomY)
+     */
+    function drawCustomCake(targetCtx, cx, bottomY, scale = 1, bigMode = false) {
+      targetCtx.save();
+      targetCtx.translate(Math.round(cx), Math.round(bottomY));
+      targetCtx.scale(scale, scale);
+
+      // Cake Plate
+      targetCtx.fillStyle = "#e2e8f0";
+      targetCtx.fillRect(-22, -3, 44, 4);
+      targetCtx.fillStyle = "#94a3b8";
+      targetCtx.fillRect(-18, 1, 36, 2);
+
+      // Ghost placeholder outline if nothing chosen yet
+      if (!cakeState.base && !cakeState.frosting && !cakeState.topping && !cakeState.candle) {
+        targetCtx.strokeStyle = "rgba(180, 83, 9, 0.45)";
+        targetCtx.setLineDash([2, 2]);
+        targetCtx.strokeRect(-14, -18, 28, 15);
+        targetCtx.restore();
+        return;
+      }
+
+      // 1. SPONGE BASE LAYER
+      const baseColor = cakeState.base ? cakeState.base.color : "#e2e8f0";
+      const baseShade = cakeState.base ? cakeState.base.shade : "#cbd5e1";
+      targetCtx.fillStyle = baseColor;
+      targetCtx.fillRect(-16, -18, 32, 15);
+      // Bottom sponge shading & middle filling line
+      targetCtx.fillStyle = baseShade;
+      targetCtx.fillRect(-16, -6, 32, 3);
+      targetCtx.fillStyle = "rgba(255,255,255,0.45)";
+      targetCtx.fillRect(-16, -11, 32, 2);
+
+      // 2. FROSTING & DRIPS
+      if (cakeState.frosting) {
+        targetCtx.fillStyle = cakeState.frosting.color;
+        targetCtx.fillRect(-17, -21, 34, 5);
+        // Cute pixel drips
+        const drips = [-15, -9, -2, 5, 11];
+        drips.forEach((dx, i) => {
+          const h = (i % 2 === 0) ? 5 : 3;
+          targetCtx.fillRect(dx, -16, 4, h);
+        });
+        targetCtx.fillStyle = cakeState.frosting.drip;
+        targetCtx.fillRect(-17, -21, 34, 1);
+      }
+
+      // 3. TOPPINGS
+      if (cakeState.topping) {
+        const type = cakeState.topping.type;
+        if (type === "berries") {
+          [-11, -4, 3, 10].forEach(bx => {
+            targetCtx.fillStyle = "#e11d48";
+            targetCtx.fillRect(bx - 2, -25, 4, 4);
+            targetCtx.fillStyle = "#22c55e";
+            targetCtx.fillRect(bx - 1, -26, 2, 1);
+          });
+        } else if (type === "sprinkles") {
+          const cols = ["#ef4444", "#3b82f6", "#eab308", "#22c55e", "#ec4899"];
+          for (let i = -13; i <= 11; i += 4) {
+            targetCtx.fillStyle = cols[Math.abs(i) % cols.length];
+            targetCtx.fillRect(i, -20, 2, 1);
+            targetCtx.fillRect(i + 1, -23, 2, 1);
+          }
+        } else if (type === "cherries") {
+          [-9, 0, 9].forEach(cxPos => {
+            targetCtx.fillStyle = "#dc2626";
+            targetCtx.fillRect(cxPos - 2, -25, 4, 4);
+            targetCtx.fillStyle = "#fbbf24";
+            targetCtx.fillRect(cxPos, -28, 1, 3);
+          });
+        } else if (type === "cookies") {
+          [-10, 0, 10].forEach(ox => {
+            targetCtx.fillStyle = "#1e1b18";
+            targetCtx.fillRect(ox - 2, -25, 5, 4);
+            targetCtx.fillStyle = "#ffffff";
+            targetCtx.fillRect(ox - 1, -23, 3, 1);
+          });
+        }
+      }
+
+      // 4. CANDLES & FLICKERING FLAMES
+      if (cakeState.candle) {
+        const flicker = Math.floor(Date.now() / 140) % 2 === 0;
+        const style = cakeState.candle.style;
+        const positions = style === "heart" || style === "star" ? [0] : [-8, 0, 8];
+
+        positions.forEach((px, idx) => {
+          // Candle stick
+          if (style === "rainbow") {
+            const rainbowCols = ["#f43f5e", "#fbbf24", "#38bdf8"];
+            targetCtx.fillStyle = rainbowCols[idx % rainbowCols.length];
+          } else if (style === "star") {
+            targetCtx.fillStyle = "#fbbf24";
+          } else if (style === "heart") {
+            targetCtx.fillStyle = "#f472b6";
+          } else {
+            targetCtx.fillStyle = "#ffffff";
+          }
+          targetCtx.fillRect(px - 1, -31, 3, 9);
+
+          // Flame
+          targetCtx.fillStyle = "#f97316";
+          targetCtx.fillRect(px - 1, -35, 3, 3);
+          targetCtx.fillStyle = flicker ? "#fef08a" : "#fde047";
+          targetCtx.fillRect(px, flicker ? -36 : -35, 1, 2);
+        });
+      }
+
+      targetCtx.restore();
+    }
+
+    /**
+     * Draws the 16x18 GBA Pixel Character with walk bobbing
+     */
+    function drawPlayer() {
+      const px = Math.round(player.x);
+      const py = Math.round(player.y);
+      const bob = player.frame === 1 ? -1 : 0;
+      const c = CONFIG.character;
+
+      // Ground Shadow
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.fillRect(px + 2, py + 15, 12, 4);
+
+      // Legs / Shoes
+      ctx.fillStyle = c.pants;
+      if (player.frame === 0) {
+        ctx.fillRect(px + 4, py + 12, 3, 5);
+        ctx.fillRect(px + 9, py + 12, 3, 5);
+      } else {
+        ctx.fillRect(px + 4, py + 11, 3, 5);
+        ctx.fillRect(px + 9, py + 13, 3, 4);
+      }
+
+      // Torso / Shirt
+      ctx.fillStyle = c.shirt;
+      ctx.fillRect(px + 3, py + 7 + bob, 10, 6);
+
+      // Arms
+      ctx.fillStyle = c.skin;
+      ctx.fillRect(px + 1, py + 8 + bob, 2, 4);
+      ctx.fillRect(px + 13, py + 8 + bob, 2, 4);
+
+      // Head
+      ctx.fillStyle = c.skin;
+      ctx.fillRect(px + 3, py + 1 + bob, 10, 7);
+
+      // Hair
+      ctx.fillStyle = c.hair;
+      ctx.fillRect(px + 2, py + bob, 12, 3);
+      if (player.dir === "up") {
+        ctx.fillRect(px + 2, py + 1 + bob, 12, 6);
+      } else {
+        // Side hair tufts
+        ctx.fillRect(px + 2, py + 2 + bob, 2, 4);
+        ctx.fillRect(px + 12, py + 2 + bob, 2, 4);
+        // Eyes
+        ctx.fillStyle = "#0f172a";
+        if (player.dir === "down") {
+          ctx.fillRect(px + 5, py + 4 + bob, 2, 2);
+          ctx.fillRect(px + 9, py + 4 + bob, 2, 2);
+        } else if (player.dir === "left") {
+          ctx.fillRect(px + 4, py + 4 + bob, 2, 2);
+        } else if (player.dir === "right") {
+          ctx.fillRect(px + 10, py + 4 + bob, 2, 2);
+        }
+      }
+
+      // Floating "!" Interaction Prompt Bubble when next to a station
+      if (nearbyStation && !dialogue.active) {
+        const floatY = Math.sin(Date.now() / 160) * 2;
+        const bx = px + 3;
+        const by = py - 15 + floatY;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(bx, by, 10, 10);
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx, by, 10, 10);
+
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(bx + 4, by + 2, 2, 4);
+        ctx.fillRect(bx + 4, by + 7, 2, 2);
+      }
+    }
+
+    function drawConfetti() {
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const p = confetti[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.life--;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        if (p.life <= 0) confetti.splice(i, 1);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * ⚙️ PHYSICS, COLLISION & MAIN LOOP
+     * =========================================================================
+     */
+    function rectsOverlap(a, b) {
+      return (
+        a.x < b.x + b.w &&
+        a.x + a.w > b.x &&
+        a.y < b.y + b.h &&
+        a.y + a.h > b.y
+      );
+    }
+
+    function canMoveTo(nx, ny) {
+      // Room boundaries
+      if (nx < 14 || nx + player.w > W - 14 || ny < 26 || ny + player.h > H - 12) {
+        return false;
+      }
+      // Hitbox at player's feet for natural top-down depth
+      const footBox = { x: nx + 2, y: ny + 8, w: player.w - 4, h: player.h - 8 };
+      for (const st of stations) {
+        if (rectsOverlap(footBox, st)) return false;
+      }
+      return true;
+    }
+
+    function update() {
+      if (!dialogue.active && !document.getElementById("cardModal").classList.contains("open")) {
+        let dx = 0;
+        let dy = 0;
+        if (keys.up)    { dy -= player.speed; player.dir = "up"; }
+        if (keys.down)  { dy += player.speed; player.dir = "down"; }
+        if (keys.left)  { dx -= player.speed; player.dir = "left"; }
+        if (keys.right) { dx += player.speed; player.dir = "right"; }
+
+        if (dx !== 0 || dy !== 0) {
+          if (canMoveTo(player.x + dx, player.y)) player.x += dx;
+          if (canMoveTo(player.x, player.y + dy)) player.y += dy;
+
+          player.stepTimer++;
+          if (player.stepTimer % 10 === 0) {
+            player.frame = player.frame === 0 ? 1 : 0;
+            sfx.step();
+          }
+        } else {
+          player.frame = 0;
+        }
+      }
+
+      // Check proximity to any station
+      const interactZone = {
+        x: player.x - 7,
+        y: player.y - 7,
+        w: player.w + 14,
+        h: player.h + 14
+      };
+      nearbyStation = stations.find(st => rectsOverlap(interactZone, st)) || null;
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, W, H);
+      drawRoom();
+      drawStations();
+      drawPlayer();
+      drawConfetti();
+    }
+
+    function gameLoop() {
+      update();
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /**
+     * =========================================================================
+     * 🕹️ KEYBOARD & MOBILE TOUCH INPUT HANDLERS
+     * =========================================================================
+     */
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+
+      if (dialogue.active && dialogue.mode === "select") {
+        if (k === "arrowup" || k === "w" || k === "arrowleft" || k === "a") {
+          e.preventDefault();
+          dialogue.selectedIndex = (dialogue.selectedIndex - 1 + dialogue.options.length) % dialogue.options.length;
+          renderDialogueOptions();
+          sfx.blip();
+        } else if (k === "arrowdown" || k === "s" || k === "arrowright" || k === "d") {
+          e.preventDefault();
+          dialogue.selectedIndex = (dialogue.selectedIndex + 1) % dialogue.options.length;
+          renderDialogueOptions();
+          sfx.blip();
+        } else if (k === " " || k === "enter") {
+          e.preventDefault();
+          handleInteract();
+        } else if (k === "escape" || k === "b") {
+          closeDialogue();
+        }
+        return;
+      }
+
+      if (k === "arrowup" || k === "w") keys.up = true;
+      if (k === "arrowdown" || k === "s") keys.down = true;
+      if (k === "arrowleft" || k === "a") keys.left = true;
+      if (k === "arrowright" || k === "d") keys.right = true;
+
+      if (k === " " || k === "enter") {
+        e.preventDefault();
+        handleInteract();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      const k = e.key.toLowerCase();
+      if (k === "arrowup" || k === "w") keys.up = false;
+      if (k === "arrowdown" || k === "s") keys.down = false;
+      if (k === "arrowleft" || k === "a") keys.left = false;
+      if (k === "arrowright" || k === "d") keys.right = false;
+    });
+
+    // Touch D-Pad hold-to-walk listeners
+    document.querySelectorAll(".dpad-btn").forEach(btn => {
+      const dir = btn.dataset.dir;
+
+      const press = (e) => {
+        e.preventDefault();
+        sfx.init();
+        btn.classList.add("active");
+
+        if (dialogue.active && dialogue.mode === "select") {
+          if (dir === "up" || dir === "left") {
+            dialogue.selectedIndex = (dialogue.selectedIndex - 1 + dialogue.options.length) % dialogue.options.length;
+          } else {
+            dialogue.selectedIndex = (dialogue.selectedIndex + 1) % dialogue.options.length;
+          }
+          renderDialogueOptions();
+          sfx.blip();
+          return;
+        }
+        keys[dir] = true;
+      };
+
+      const release = (e) => {
+        e.preventDefault();
+        btn.classList.remove("active");
+        keys[dir] = false;
+      };
+
+      btn.addEventListener("touchstart", press, { passive: false });
+      btn.addEventListener("touchend", release, { passive: false });
+      btn.addEventListener("touchcancel", release, { passive: false });
+      btn.addEventListener("mousedown", press);
+      btn.addEventListener("mouseup", release);
+      btn.addEventListener("mouseleave", release);
+    });
+
+    // Mobile A and B buttons
+    const btnA = document.getElementById("btnA");
+    const btnB = document.getElementById("btnB");
+
+    btnA.addEventListener("touchstart", (e) => { e.preventDefault(); handleInteract(); }, { passive: false });
+    btnA.addEventListener("click", () => handleInteract());
+
+    btnB.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      if (dialogue.active) { sfx.blip(); closeDialogue(); }
+    }, { passive: false });
+    btnB.addEventListener("click", () => {
+      if (dialogue.active) { sfx.blip(); closeDialogue(); }
+    });
+
+    // Manual Pad Toggle & Mute Toggle
+    document.getElementById("togglePadBtn").addEventListener("click", () => {
+      document.body.classList.toggle("force-mobile");
+    });
+
+    const muteBtn = document.getElementById("muteBtn");
+    muteBtn.addEventListener("click", () => {
+      sfx.muted = !sfx.muted;
+      muteBtn.textContent = sfx.muted ? "SFX:OFF" : "SFX:ON";
+    });
+
+    // Replay Button
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      cakeState.base = null;
+      cakeState.frosting = null;
+      cakeState.topping = null;
+      cakeState.candle = null;
+      player.x = 172;
+      player.y = 175;
+      player.dir = "up";
+      document.getElementById("cardModal").classList.remove("open");
+      sfx.blip();
+    });
+
+    // Boot Game!
+    window.onload = () => {
+      openMessage(`FOR ${CONFIG.partnerName.toUpperCase()}`, CONFIG.introMessage);
+      gameLoop();
+    };
+  </script>
+</body>
+</html>
